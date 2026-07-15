@@ -64,20 +64,9 @@ Re-added `WatchlistEntry` to `models.py` with `film_id` as `db.String(36)` FK to
 
 ## Commit history screenshot
 
-![git log --oneline on feature/watchlist](docs/git-log-screenshot.png)
+![git log --oneline on feature/watchlist](docs/gitlog-screenshot.png)
 
-```
-$ git log --oneline upstream/main..HEAD
-8ec967e docs: sync git log screenshot with final commit history
-9528bf0 docs: add pr-response.md with visibility and sort order decisions
-86d8dd3 fix: update WatchlistEntry film_id to UUID after main branch refactor
-d60db4f fix: sort watchlist by date_added descending
-986b0ae test: add test for nonexistent film_id in add_to_watchlist
-d5376e5 fix: add deduplication check to prevent duplicate watchlist entries
-db7c85c fix: rename save_to_watchlist to add_to_watchlist per naming convention
-31a0cf8 fix: update film retrieval method to use db.session.get in collection and watchlist services
-09889a3 feat: add watchlist model and add_to_watchlist endpoint
-```
+
 
 ## PR Description
 
