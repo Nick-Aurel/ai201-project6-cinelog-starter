@@ -68,7 +68,8 @@ Re-added `WatchlistEntry` to `models.py` with `film_id` as `db.String(36)` FK to
 
 ```
 $ git log --oneline upstream/main..HEAD
-896edc8 docs: add pr-response.md with visibility and sort order decisions
+8ec967e docs: sync git log screenshot with final commit history
+9528bf0 docs: add pr-response.md with visibility and sort order decisions
 86d8dd3 fix: update WatchlistEntry film_id to UUID after main branch refactor
 d60db4f fix: sort watchlist by date_added descending
 986b0ae test: add test for nonexistent film_id in add_to_watchlist
