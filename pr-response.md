@@ -68,10 +68,21 @@ Re-added `WatchlistEntry` to `models.py` with `film_id` as `db.String(36)` FK to
 
 
 
+## Stretch Features
+
+### `remove_from_watchlist()`
+Added `remove_from_watchlist(user_id, film_id)` and `NotInWatchlistError` in `services/watchlist_service.py`, mirroring `remove_from_collection()`. Wired `DELETE /watchlist/<user_id>/remove` the same way as the collection remove route. Covered by `test_remove_from_watchlist_removes_entry`.
+
+### Second edge-case test
+Added `test_remove_from_watchlist_missing_raises` — removing a film that was never on the list. Chose this case because it locks in the failure path reviewers care about for destructive ops (don’t silently succeed / don’t 500), and it parallels `NotInCollectionError` in the collection suite. Also added `test_add_to_watchlist_duplicate_raises` and `test_add_to_watchlist_respects_public_false` to cover dedup and the visibility toggle.
+
+### Visibility toggle (`public` on add)
+`add_to_watchlist()` now accepts `public=True` by default. `POST /watchlist/<user_id>/add` passes through an optional JSON `public` field (`data.get("public", True)`), so callers can create a private entry without changing the community default. This addresses the Comment 4 tradeoff in a concrete API way while keeping `public=True` as the default.
+
 ## PR Description
 
 ### What this feature does
-Adds a watchlist to CineLog so users can save films they want to watch later (separate from collection / already-watched). Exposes `GET /watchlist/<user_id>` and `POST /watchlist/<user_id>/add`, with service-layer validation for missing films and duplicate entries, following the same patterns as the collection feature.
+Adds a watchlist to CineLog so users can save films they want to watch later (separate from collection / already-watched). Exposes `GET /watchlist/<user_id>`, `POST /watchlist/<user_id>/add` (optional `public` body field), and `DELETE /watchlist/<user_id>/remove`, with service-layer validation for missing films, duplicate entries, and missing removals — following the same patterns as the collection feature.
 
 ### Design decisions
 1. **Default visibility:** New watchlist entries default to `public=True` so the feature matches CineLog’s community / discovery product direction; privacy remains available via the `public` field for a later explicit toggle.
@@ -92,6 +103,20 @@ Adds a watchlist to CineLog so users can save films they want to watch later (se
    curl -s "http://127.0.0.1:5000/watchlist/<user_id>"
    ```
    Expect the film present; after adding a second film, the most recently added should appear first.
-5. Duplicate add: repeat step 3 with the same `film_id` — expect the service to reject the duplicate (`AlreadyInWatchlistError`).
-6. Missing film: POST a random UUID — expect `FilmNotFoundError` / error handling for nonexistent film.
-7. Run the automated suite: `pytest tests/ -v` (collection + watchlist tests should pass).
+5. Duplicate add: repeat step 3 with the same `film_id` — expect `409` / `AlreadyInWatchlistError`.
+6. Missing film: POST a random UUID — expect `404` / `FilmNotFoundError`.
+7. Private add (stretch):
+   ```bash
+   curl -s -X POST "http://127.0.0.1:5000/watchlist/<user_id>/add" \
+     -H "Content-Type: application/json" \
+     -d '{"film_id":"<another_film_uuid>","public":false}'
+   ```
+   Expect `201` with `"public": false`.
+8. Remove (stretch):
+   ```bash
+   curl -s -X DELETE "http://127.0.0.1:5000/watchlist/<user_id>/remove" \
+     -H "Content-Type: application/json" \
+     -d '{"film_id":"<film_uuid>"}'
+   ```
+   Expect `200`; GET should no longer list that film.
+9. Run the automated suite: `pytest tests/ -v` (collection + watchlist tests should pass).
